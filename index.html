@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sebastian's Calendar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Cinzel:wght@400;600;700;900&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --rm-navy:#00205B;--rm-navy-dark:#001240;--rm-navy-mid:#0a2d7a;
+  --rm-gold:#C8A84B;--rm-gold-light:#f5ecc8;--rm-gold-dark:#9e7f2a;
+  --rm-cream:#F2EDE3;
+  --blue:#1756a9;--blue-light:#e8f0fb;
+  --green:#1a7a4a;--green-light:#e8f5ee;--green-mid:#2d9e63;
+  --amber:#b05c0a;--amber-light:#fdf0e3;
+  --red:#c0392b;--red-light:#fdecea;
+  --gray-50:#f2ede3;--gray-100:#e8e2d8;--gray-200:#d0c9bc;
+  --gray-400:#9e9c95;--gray-600:#5c5b56;--gray-800:#1a1916;
+  --white:#fff;--radius:10px;--radius-lg:16px;
+  --shadow:0 1px 3px rgba(0,0,0,.10),0 1px 2px rgba(0,0,0,.06);
+  --shadow-md:0 4px 16px rgba(0,0,32,.15),0 2px 4px rgba(0,0,0,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--rm-cream);color:var(--gray-800);min-height:100vh;font-size:15px;line-height:1.5;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Ccircle cx='80' cy='80' r='38' fill='none' stroke='%2300205B' stroke-width='0.7' opacity='0.07'/%3E%3Ccircle cx='80' cy='80' r='30' fill='none' stroke='%2300205B' stroke-width='0.4' opacity='0.05'/%3E%3Cpath d='M80 42 L84 65 L108 65 L89 80 L96 103 L80 89 L64 103 L71 80 L52 65 L76 65 Z' fill='%2300205B' opacity='0.04'/%3E%3C/svg%3E");background-size:160px 160px;}
+
+
+.site-header{background:var(--rm-navy);border-bottom:3px solid var(--rm-gold);padding:0 1.5rem;position:sticky;top:0;z-index:100;box-shadow:0 2px 16px rgba(0,0,0,.3)}
+.header-inner{max-width:760px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:60px;gap:12px}
+.header-brand{display:flex;align-items:center;gap:10px}
+.header-icon{width:32px;height:32px;background:var(--rm-gold);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 0 0 1px rgba(255,255,255,.15)}
+.header-icon svg{width:18px;height:18px;stroke:var(--rm-navy);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.header-title{font-size:15px;font-weight:400;color:var(--rm-gold);font-family:'Russo One',sans-serif;letter-spacing:.05em}
+
+.btn-add{display:flex;align-items:center;gap:6px;background:var(--rm-gold);color:var(--rm-navy);border:none;border-radius:var(--radius);padding:8px 14px;font-size:13px;font-weight:600;font-family:'Russo One',sans-serif;cursor:pointer;white-space:nowrap;letter-spacing:.05em}
+.btn-add:hover{background:var(--rm-gold-dark);color:white}
+.btn-add svg{width:16px;height:16px;stroke:var(--rm-navy);fill:none;stroke-width:2.5}
+.main{max-width:760px;margin:0 auto;padding:1.5rem 1.5rem 4rem}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.5rem}
+.stat-card{background:var(--white);border:1px solid var(--gray-200);border-top:3px solid var(--rm-navy);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow)}
+.stat-num{font-size:26px;font-weight:400;line-height:1;margin-bottom:4px;font-family:'Russo One',sans-serif;color:var(--rm-navy)}
+.stat-label{font-size:11px;color:var(--gray-400);text-transform:uppercase;letter-spacing:.05em}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.25rem}
+.filter-btn{display:flex;align-items:center;gap:6px;background:var(--white);border:1px solid var(--gray-200);border-radius:20px;padding:6px 12px;font-size:12px;font-weight:500;font-family:inherit;color:var(--gray-600);cursor:pointer;transition:all .15s}
+.filter-btn:hover{border-color:var(--gray-400)}
+.filter-btn.active{background:var(--rm-navy);color:var(--rm-gold);border-color:var(--rm-navy);font-family:'Russo One',sans-serif;letter-spacing:.05em}
+.filter-btn .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.section-header{display:flex;align-items:center;gap:10px;margin:1.5rem 0 .75rem}
+.section-header h3{font-size:11px;font-weight:400;color:var(--rm-navy);text-transform:uppercase;letter-spacing:.14em;white-space:nowrap;font-family:'Russo One',sans-serif}
+.section-line{flex:1;height:1px;background:linear-gradient(90deg,var(--rm-gold) 0%,transparent 100%);opacity:.5}
+.events-list{display:flex;flex-direction:column;gap:8px;margin-bottom:.5rem}
+.event-card{background:var(--white);border:1px solid var(--gray-100);border-radius:var(--radius-lg);padding:14px 16px;box-shadow:var(--shadow);display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start;position:relative;overflow:hidden;transition:box-shadow .15s}
+.event-card:hover{box-shadow:var(--shadow-md)}
+.event-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:3px 0 0 3px}
+.event-card.type-tryout::before{background:var(--rm-navy)}
+.event-card.type-camp::before{background:var(--green)}
+.event-card.type-game::before{background:var(--amber)}
+.event-card.tbd-card{border-style:dashed}
+.ev-name{font-size:14px;font-weight:500;margin-bottom:5px}
+.ev-meta{display:flex;flex-direction:column;gap:3px}
+.ev-meta-row{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--gray-600)}
+.ev-meta-row svg{width:12px;height:12px;flex-shrink:0;stroke:var(--gray-400);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.tbd-badge{display:inline-flex;align-items:center;font-size:10px;font-weight:500;font-family:'DM Mono',monospace;color:var(--amber);background:var(--amber-light);padding:2px 7px;border-radius:20px;border:1px solid #f5c27a}
+.type-chip{font-size:10px;font-weight:500;font-family:'DM Mono',monospace;padding:3px 9px;border-radius:20px;white-space:nowrap}
+.chip-tryout{background:var(--blue-light);color:var(--blue)}
+.chip-camp{background:var(--green-light);color:var(--green)}
+.chip-game{background:var(--amber-light);color:var(--amber)}
+.btn-icon{width:28px;height:28px;border-radius:7px;border:1px solid var(--gray-200);background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s;color:var(--gray-400)}
+.btn-icon svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.btn-icon:hover{background:var(--gray-100);color:var(--gray-800)}
+.btn-icon.delete:hover{background:var(--red-light);color:var(--red);border-color:#f5bcb8}
+.conflict-banner{background:var(--red-light);border:1px solid #f5bcb8;border-radius:var(--radius);padding:10px 14px;font-size:13px;color:var(--red);margin-bottom:1rem;display:none;gap:8px;align-items:flex-start}
+.conflict-banner.visible{display:flex}
+.conflict-banner svg{width:16px;height:16px;flex-shrink:0;margin-top:1px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.empty-state{text-align:center;padding:3rem 1rem;color:var(--gray-400);display:none}
+.empty-state.visible{display:block}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:200;display:none;align-items:center;justify-content:center;padding:1rem}
+.overlay.open{display:flex}
+.modal{background:var(--white);border-radius:var(--radius-lg);width:100%;max-width:480px;box-shadow:var(--shadow-md);overflow:hidden}
+.modal-header{padding:1.25rem 1.5rem 1rem;border-bottom:2px solid var(--rm-gold);display:flex;align-items:center;justify-content:space-between;background:var(--rm-navy)}
+.modal-header h2{font-size:15px;font-weight:700;font-family:'Russo One',sans-serif;color:var(--rm-gold);letter-spacing:.06em}
+.modal-body{padding:1.25rem 1.5rem;display:flex;flex-direction:column;gap:14px;max-height:70vh;overflow-y:auto}
+.modal-footer{padding:.75rem 1.5rem 1.25rem;display:flex;gap:8px;justify-content:flex-end;border-top:1px solid var(--gray-100)}
+label{display:block;font-size:12px;font-weight:500;color:var(--gray-600);margin-bottom:5px}
+input[type=text],input[type=date],input[type=time],select,textarea{width:100%;border:1px solid var(--gray-200);border-radius:var(--radius);padding:9px 12px;font-size:14px;font-family:inherit;color:var(--gray-800);background:var(--white);transition:border-color .15s;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--rm-navy)}
+textarea{resize:vertical;min-height:70px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tbd-toggle{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--gray-600);cursor:pointer;font-weight:400}
+.tbd-toggle input{width:auto;cursor:pointer;accent-color:var(--green)}
+.btn-primary{background:var(--rm-navy);color:var(--rm-gold);border:none;border-radius:var(--radius);padding:9px 18px;font-size:13px;font-weight:600;font-family:'Russo One',sans-serif;cursor:pointer;letter-spacing:.06em}
+.btn-primary:hover{background:var(--rm-navy-dark)}
+.btn-secondary{background:transparent;color:var(--gray-600);border:1px solid var(--gray-200);border-radius:var(--radius);padding:9px 18px;font-size:14px;font-family:inherit;cursor:pointer}
+.btn-secondary:hover{background:var(--gray-50)}
+.toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(80px);background:var(--rm-navy);color:var(--rm-gold);border:1px solid var(--rm-gold);padding:10px 18px;border-radius:20px;font-size:12px;font-family:'Russo One',sans-serif;letter-spacing:.06em;z-index:300;transition:transform .25s ease;white-space:nowrap;pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0)}
+@media(max-width:520px){.stats-row{grid-template-columns:repeat(2,1fr)}.form-row{grid-template-columns:1fr}.main{padding:1rem 1rem 4rem}}
+
+/* ── Real Madrid Hero Banner ── */
+
+.rm-hero-inner{display:flex;align-items:center;justify-content:center;padding:.25rem 0}
+
+
+  50%{filter:drop-shadow(0 0 34px rgba(200,168,75,1)) drop-shadow(0 6px 16px rgba(0,0,0,.6))}
+}
+.rm-hero-content{text-align:left}
+@media(max-width:500px){
+  .rm-hero-inner{flex-direction:column;gap:1rem}
+  .rm-hero-content{text-align:center}
+  
+}
+
+
+
+
+
+  50%{filter:drop-shadow(0 0 28px rgba(200,168,75,.85)) drop-shadow(0 4px 12px rgba(0,0,0,.5))}
+}
+
+
+
+
+
+
+
+
+
+@media(max-width:520px){
+  
+  
+  
+  
+}
+
+.rm-hero{
+  background:linear-gradient(135deg, var(--rm-navy-dark) 0%, var(--rm-navy) 50%, #0d2e6e 100%);
+  padding:2.5rem 1.5rem 2rem;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+  border-bottom:3px solid var(--rm-gold);
+}
+.rm-hero-bg{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  opacity:.15;
+  pointer-events:none;
+}
+.rm-crest-svg{width:260px;height:auto;filter:drop-shadow(0 0 20px rgba(200,168,75,.4))}
+
+
+.rm-title{font-family:'Russo One',sans-serif;font-size:clamp(1.6rem,4.5vw,2.8rem);font-weight:400;color:var(--rm-gold);letter-spacing:.06em;text-transform:uppercase;line-height:1.1;text-shadow:0 2px 20px rgba(200,168,75,.5),0 0 40px rgba(200,168,75,.2);margin-bottom:.5rem}
+
+/* fix modal header text since bg is now navy */
+.modal-header h2{color:var(--rm-gold)!important}
+.modal-header .btn-icon{color:rgba(255,255,255,.6);border-color:rgba(255,255,255,.2)}
+.modal-header .btn-icon:hover{background:rgba(255,255,255,.1);color:white}
+</style>
+</head>
+<body>
+
+<div class="rm-hero">
+  <!-- SVG crest background glow -->
+  
+      <div class="rm-hero-inner">
+    <div class="rm-hero-content">
+      <h1 class="rm-title">Sebastian's Calendar</h1>
+    </div>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="header-brand">
+      <div class="header-icon">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><path d="M2 12h20"/></svg>
+      </div>
+      <div>
+        <div class="header-title">Sebastian's Calendar</div>
+        
+      </div>
+    </div>
+    <button class="btn-add" onclick="openModal()">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      Add event
+    </button>
+  </div>
+</header>
+
+<main class="main">
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-num" id="stat-total">0</div><div class="stat-label">Total events</div></div>
+    <div class="stat-card"><div class="stat-num" id="stat-tryouts">0</div><div class="stat-label">Tryouts</div></div>
+    <div class="stat-card"><div class="stat-num" id="stat-camps">0</div><div class="stat-label">Camps</div></div>
+    <div class="stat-card"><div class="stat-num" id="stat-tbd">0</div><div class="stat-label">TBD / pending</div></div>
+  </div>
+
+  <div class="conflict-banner" id="conflict-banner">
+    <svg viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    <span id="conflict-text"></span>
+  </div>
+
+  <div class="filters">
+    <button class="filter-btn active" onclick="setFilter('all',this)">All events</button>
+    <button class="filter-btn" onclick="setFilter('tryout',this)"><span class="dot" style="background:var(--blue)"></span>Tryouts</button>
+    <button class="filter-btn" onclick="setFilter('camp',this)"><span class="dot" style="background:var(--green)"></span>Camps</button>
+    <button class="filter-btn" onclick="setFilter('game',this)"><span class="dot" style="background:var(--amber)"></span>Games</button>
+    <button class="filter-btn" onclick="setFilter('tbd',this)"><span class="dot" style="background:var(--amber)"></span>TBD only</button>
+  </div>
+
+  <div id="events-container"></div>
+  <div class="empty-state" id="empty-state"><p>No events match this filter.</p></div>
+</main>
+
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modal-title">Add event</h2>
+      <button class="btn-icon" onclick="closeModal()"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-id">
+      <div><label>Event name</label><input type="text" id="f-name" placeholder="e.g. Plantation FC Rush tryout"></div>
+      <div><label>Type</label>
+        <select id="f-type"><option value="tryout">Tryout</option><option value="camp">Summer camp</option><option value="game">Game / match</option></select>
+      </div>
+      <div class="form-row">
+        <div><label>Start date</label><input type="date" id="f-date-start"></div>
+        <div><label>End date <span style="color:var(--gray-400);font-weight:400">(optional)</span></label><input type="date" id="f-date-end"></div>
+      </div>
+      <div class="form-row">
+        <div><label>Start time</label><input type="time" id="f-time-start"></div>
+        <div><label>End time</label><input type="time" id="f-time-end"></div>
+      </div>
+      <div><label>Location</label><input type="text" id="f-location" placeholder="e.g. Central Park Field 6"></div>
+      <div><label>Notes</label><textarea id="f-notes" placeholder="Anything to remember..."></textarea></div>
+      <label class="tbd-toggle"><input type="checkbox" id="f-tbd"> Mark as TBD (details pending)</label>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveEvent()">Save event</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var events = [
+  {id:"e0",name:"Fort Lauderdale United - session 1",type:"tryout",tbd:false,dateStart:"2025-05-03",dateEnd:"",timeStart:"13:00",timeEnd:"15:00",location:"Dolphin Field",notes:""},
+  {id:"e1",name:"Fort Lauderdale United - session 2",type:"tryout",tbd:false,dateStart:"2025-05-05",dateEnd:"",timeStart:"19:30",timeEnd:"21:30",location:"Beyond Bancard Field",notes:""},
+  {id:"e2",name:"Fort Lauderdale United - session 3",type:"tryout",tbd:false,dateStart:"2025-05-07",dateEnd:"",timeStart:"19:30",timeEnd:"21:30",location:"Beyond Bancard Field",notes:""},
+  {id:"e3",name:"Plantation FC Rush - session 1",type:"tryout",tbd:false,dateStart:"2025-05-04",dateEnd:"",timeStart:"18:00",timeEnd:"",location:"Central Park Field 6",notes:""},
+  {id:"e4",name:"Plantation FC Rush - session 2",type:"tryout",tbd:false,dateStart:"2025-05-06",dateEnd:"",timeStart:"18:00",timeEnd:"",location:"Central Park Field 6",notes:""},
+  {id:"e5",name:"Plantation FC Rush - session 3",type:"tryout",tbd:false,dateStart:"2025-05-11",dateEnd:"",timeStart:"18:00",timeEnd:"",location:"Central Park Field 6",notes:""},
+  {id:"e6",name:"Plantation FC Rush - session 4",type:"tryout",tbd:false,dateStart:"2025-05-13",dateEnd:"",timeStart:"18:00",timeEnd:"",location:"Central Park Field 6",notes:""},
+  {id:"e7",name:"ATHLETUM FC tryout",type:"tryout",tbd:true,dateStart:"2025-05-04",dateEnd:"",timeStart:"",timeEnd:"",location:"",notes:"Date, time and location TBD. Starts around May 4."},
+  {id:"e8",name:"Inter Miami summer camp",type:"camp",tbd:false,dateStart:"2025-06-08",dateEnd:"2025-06-12",timeStart:"08:00",timeEnd:"14:00",location:"Florida Blue Training Center",notes:""},
+  {id:"e9",name:"Bayern Munich summer camp",type:"camp",tbd:false,dateStart:"2025-06-15",dateEnd:"2025-06-19",timeStart:"08:00",timeEnd:"14:00",location:"Divine Savior Academy",notes:""}
+];
+var nextId = 100;
+var currentFilter = "all";
+
+function render() {
+  var filtered = events.filter(function(ev) {
+    if (currentFilter === "all") return true;
+    if (currentFilter === "tbd") return ev.tbd;
+    return ev.type === currentFilter;
+  });
+  filtered.sort(function(a,b){ return (a.dateStart||"zzz").localeCompare(b.dateStart||"zzz"); });
+
+  var grouped = {};
+  filtered.forEach(function(ev) {
+    var k = groupKey(ev.dateStart);
+    if (!grouped[k]) grouped[k] = [];
+    grouped[k].push(ev);
+  });
+
+  var container = document.getElementById("events-container");
+  var empty = document.getElementById("empty-state");
+
+  if (!filtered.length) {
+    container.innerHTML = "";
+    empty.classList.add("visible");
+  } else {
+    empty.classList.remove("visible");
+    var html = "";
+    Object.keys(grouped).forEach(function(key) {
+      html += '<div class="section-header"><h3>' + key + '</h3><div class="section-line"></div></div><div class="events-list">';
+      grouped[key].forEach(function(ev) { html += card(ev); });
+      html += '</div>';
+    });
+    container.innerHTML = html;
+  }
+  updateStats();
+  checkConflicts();
+}
+
+function groupKey(d) {
+  if (!d) return "TBD / date unknown";
+  return new Date(d + "T12:00:00").toLocaleString("en-US", {month:"long", year:"numeric"});
+}
+
+function card(ev) {
+  var chips = {tryout:"chip-tryout", camp:"chip-camp", game:"chip-game"};
+  var labels = {tryout:"Tryout", camp:"Camp", game:"Game"};
+  var dateLine = "";
+  if (ev.dateStart) {
+    var d = fmtDate(ev.dateStart);
+    dateLine = (ev.dateEnd && ev.dateEnd !== ev.dateStart) ? d + " - " + fmtDate(ev.dateEnd) : d;
+  }
+  var timeLine = ev.timeStart ? fmt12(ev.timeStart) + (ev.timeEnd ? " - " + fmt12(ev.timeEnd) : "") : "";
+  var html = '<div class="event-card type-' + ev.type + (ev.tbd ? " tbd-card" : "") + '">';
+  html += '<div>';
+  html += '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:5px">';
+  html += '<div class="ev-name" style="margin:0">' + esc(ev.name) + '</div>';
+  if (ev.tbd) html += '<span class="tbd-badge">TBD</span>';
+  html += '</div>';
+  html += '<div class="ev-meta">';
+  if (dateLine) html += '<div class="ev-meta-row"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>' + dateLine + '</div>';
+  if (timeLine) html += '<div class="ev-meta-row"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>' + timeLine + '</div>';
+  if (ev.location) html += '<div class="ev-meta-row"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>' + esc(ev.location) + '</div>';
+  if (ev.notes) html += '<div class="ev-meta-row" style="color:var(--gray-400);font-style:italic"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg>' + esc(ev.notes) + '</div>';
+  html += '</div></div>';
+  html += '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">';
+  html += '<span class="type-chip ' + (chips[ev.type]||"chip-tryout") + '">' + (labels[ev.type]||ev.type) + '</span>';
+  html += '<div style="display:flex;gap:4px">';
+  html += '<button class="btn-icon" title="Edit" onclick="openEdit(\'' + ev.id + '\')"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>';
+  html += '<button class="btn-icon delete" title="Delete" onclick="deleteEvent(\'' + ev.id + '\')"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>';
+  html += '</div></div></div>';
+  return html;
+}
+
+function updateStats() {
+  document.getElementById("stat-total").textContent = events.length;
+  document.getElementById("stat-tryouts").textContent = events.filter(function(e){return e.type==="tryout";}).length;
+  document.getElementById("stat-camps").textContent = events.filter(function(e){return e.type==="camp";}).length;
+  document.getElementById("stat-tbd").textContent = events.filter(function(e){return e.tbd;}).length;
+}
+
+function checkConflicts() {
+  var banner = document.getElementById("conflict-banner");
+  var evs = events.filter(function(e){return e.dateStart && !e.tbd;});
+  var conflicts = [];
+  for (var i=0; i<evs.length; i++) {
+    for (var j=i+1; j<evs.length; j++) {
+      var a=evs[i], b=evs[j];
+      var aEnd=a.dateEnd||a.dateStart, bEnd=b.dateEnd||b.dateStart;
+      if (a.dateStart<=bEnd && b.dateStart<=aEnd) {
+        if (a.timeStart && b.timeStart) {
+          var aT0=tv(a.dateStart,a.timeStart), aT1=a.timeEnd?tv(aEnd,a.timeEnd):aT0+5400000;
+          var bT0=tv(b.dateStart,b.timeStart), bT1=b.timeEnd?tv(bEnd,b.timeEnd):bT0+5400000;
+          if (aT0<bT1 && bT0<aT1) conflicts.push([a.name,b.name]);
+        } else {
+          conflicts.push([a.name,b.name]);
+        }
+      }
+    }
+  }
+  if (!conflicts.length) { banner.classList.remove("visible"); return; }
+  banner.classList.add("visible");
+  document.getElementById("conflict-text").innerHTML = "<strong>Schedule overlap:</strong> " +
+    conflicts.map(function(c){return '"'+c[0]+'" and "'+c[1]+'"';}).join("; ");
+}
+
+function tv(d,t){ return new Date(d+"T"+t).getTime(); }
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll(".filter-btn").forEach(function(b){b.classList.remove("active");});
+  btn.classList.add("active");
+  render();
+}
+
+function openModal() {
+  document.getElementById("modal-title").textContent = "Add event";
+  document.getElementById("edit-id").value = "";
+  document.getElementById("f-name").value = "";
+  document.getElementById("f-type").value = "tryout";
+  document.getElementById("f-date-start").value = "";
+  document.getElementById("f-date-end").value = "";
+  document.getElementById("f-time-start").value = "";
+  document.getElementById("f-time-end").value = "";
+  document.getElementById("f-location").value = "";
+  document.getElementById("f-notes").value = "";
+  document.getElementById("f-tbd").checked = false;
+  document.getElementById("overlay").classList.add("open");
+}
+
+function openEdit(id) {
+  var ev = null;
+  for (var i=0; i<events.length; i++) { if (events[i].id===id) { ev=events[i]; break; } }
+  if (!ev) return;
+  document.getElementById("modal-title").textContent = "Edit event";
+  document.getElementById("edit-id").value = ev.id;
+  document.getElementById("f-name").value = ev.name||"";
+  document.getElementById("f-type").value = ev.type||"tryout";
+  document.getElementById("f-date-start").value = ev.dateStart||"";
+  document.getElementById("f-date-end").value = ev.dateEnd||"";
+  document.getElementById("f-time-start").value = ev.timeStart||"";
+  document.getElementById("f-time-end").value = ev.timeEnd||"";
+  document.getElementById("f-location").value = ev.location||"";
+  document.getElementById("f-notes").value = ev.notes||"";
+  document.getElementById("f-tbd").checked = !!ev.tbd;
+  document.getElementById("overlay").classList.add("open");
+}
+
+function closeModal() { document.getElementById("overlay").classList.remove("open"); }
+
+function saveEvent() {
+  var name = document.getElementById("f-name").value.trim();
+  if (!name) { alert("Please enter an event name."); return; }
+  var data = {
+    name: name,
+    type: document.getElementById("f-type").value,
+    dateStart: document.getElementById("f-date-start").value,
+    dateEnd: document.getElementById("f-date-end").value,
+    timeStart: document.getElementById("f-time-start").value,
+    timeEnd: document.getElementById("f-time-end").value,
+    location: document.getElementById("f-location").value.trim(),
+    notes: document.getElementById("f-notes").value.trim(),
+    tbd: document.getElementById("f-tbd").checked
+  };
+  var editId = document.getElementById("edit-id").value;
+  if (editId) {
+    for (var i=0; i<events.length; i++) {
+      if (events[i].id===editId) { Object.assign(events[i], data); break; }
+    }
+    showToast("Event updated");
+  } else {
+    data.id = "u" + (nextId++);
+    events.push(data);
+    showToast("Event added");
+  }
+  closeModal();
+  render();
+}
+
+function deleteEvent(id) {
+  var ev = null;
+  for (var i=0; i<events.length; i++) { if (events[i].id===id) { ev=events[i]; break; } }
+  if (!ev) return;
+  if (!confirm('Delete "' + ev.name + '"?')) return;
+  events = events.filter(function(e){ return e.id !== id; });
+  showToast("Event deleted");
+  render();
+}
+
+function fmtDate(s) {
+  if (!s) return "";
+  return new Date(s+"T12:00:00").toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});
+}
+
+function fmt12(t) {
+  if (!t) return "";
+  var parts = t.split(":").map(Number);
+  var h=parts[0], m=parts[1];
+  var ampm = h>=12?"PM":"AM";
+  var hr = h%12||12;
+  return (m===0 ? String(hr) : hr+":"+String(m).padStart(2,"0"))+" "+ampm;
+}
+
+function esc(s) {
+  return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+function showToast(msg) {
+  var t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(function(){ t.classList.remove("show"); }, 2500);
+}
+
+render();
+</script>
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+// Firebase config
+firebase.initializeApp({
+  apiKey:            "AIzaSyA3UA2z5ASBm18lJTIN_zKCkcfUSXaWvOg",
+  authDomain:        "sebastian-calendar-eded8.firebaseapp.com",
+  databaseURL:       "https://sebastian-calendar-eded8-default-rtdb.firebaseio.com",
+  projectId:         "sebastian-calendar-eded8",
+  storageBucket:     "sebastian-calendar-eded8.firebasestorage.app",
+  messagingSenderId: "323035128136",
+  appId:             "1:323035128136:web:7652b71d52077f051d137d"
+});
+const fbDB = firebase.database().ref("sebastian/events");
+
+// Override local functions to use Firebase
+// Seed on first load
+fbDB.once("value", function(snap) {
+  if (!snap.exists()) {
+    var seed = [
+      {name:"Fort Lauderdale United - session 1",type:"tryout",tbd:false,dateStart:"2025-05-03",dateEnd:"",timeStart:"13:00",timeEnd:"15:00",location:"Dolphin Field",notes:""},
+      {name:"Fort Lauderdale United - session 2",type:"tryout",tbd:false,dateStart:"2025-05-05",dateEnd:"",timeStart:"19:30",timeEnd:"21:30",location:"Beyond Bancard Field",notes:""},
+      {name:"Fort Lauderdale United - session 3",type:"tryout",tbd:false,dateStart:"2025-05-07",dateEnd:"",timeStart:"19:30",timeEnd:"21:30",location:"Beyond Bancard Field",notes:""},
+      {name:"Plantation FC Rush - session 1",type:"tryout",tbd:false,dateStart:"2025-05-04",dateEnd:"",timeStart:"18:00",timeEnd:"",location:"Central Park Field 6",notes:""},
+      {name:"Plantation FC Rush - session 2",type:"tryout",tbd:false,dateStart:"2025-05-06",dateEnd:"",timeStart:"18:00",timeEnd:"",location:"Central Park Field 6",notes:""},
+      {name:"Plantation FC Rush - session 3",type:"tryout",tbd:false,dateStart:"2025-05-11",dateEnd:"",timeStart:"18:00",timeEnd:"",location:"Central Park Field 6",notes:""},
+      {name:"Plantation FC Rush - session 4",type:"tryout",tbd:false,dateStart:"2025-05-13",dateEnd:"",timeStart:"18:00",timeEnd:"",location:"Central Park Field 6",notes:""},
+      {name:"ATHLETUM FC tryout",type:"tryout",tbd:true,dateStart:"2025-05-04",dateEnd:"",timeStart:"",timeEnd:"",location:"",notes:"Date, time and location TBD. Starts around May 4."},
+      {name:"Inter Miami summer camp",type:"camp",tbd:false,dateStart:"2025-06-08",dateEnd:"2025-06-12",timeStart:"08:00",timeEnd:"14:00",location:"Florida Blue Training Center",notes:""},
+      {name:"Bayern Munich summer camp",type:"camp",tbd:false,dateStart:"2025-06-15",dateEnd:"2025-06-19",timeStart:"08:00",timeEnd:"14:00",location:"Divine Savior Academy",notes:""}
+    ];
+    seed.forEach(function(ev) { fbDB.push(ev); });
+  }
+});
+
+// Real-time listener — overwrites local events array and re-renders
+fbDB.on("value", function(snap) {
+  var data = snap.val();
+  if (data) {
+    events = Object.entries(data).map(function(entry) {
+      return Object.assign({id: entry[0]}, entry[1]);
+    });
+  } else {
+    events = [];
+  }
+  render();
+});
+
+// Override saveEvent to write to Firebase
+function saveEvent() {
+  var name = document.getElementById("f-name").value.trim();
+  if (!name) { alert("Please enter an event name."); return; }
+  var data = {
+    name: name,
+    type: document.getElementById("f-type").value,
+    dateStart: document.getElementById("f-date-start").value,
+    dateEnd: document.getElementById("f-date-end").value,
+    timeStart: document.getElementById("f-time-start").value,
+    timeEnd: document.getElementById("f-time-end").value,
+    location: document.getElementById("f-location").value.trim(),
+    notes: document.getElementById("f-notes").value.trim(),
+    tbd: document.getElementById("f-tbd").checked
+  };
+  var editId = document.getElementById("edit-id").value;
+  if (editId) {
+    fbDB.child(editId).update(data).then(function(){ showToast("Event updated"); });
+  } else {
+    fbDB.push(data).then(function(){ showToast("Event added"); });
+  }
+  closeModal();
+}
+
+// Override deleteEvent to remove from Firebase
+function deleteEvent(id) {
+  var ev = events.find(function(e){ return e.id === id; });
+  if (!ev) return;
+  if (!confirm('Delete "' + ev.name + '"?')) return;
+  fbDB.child(id).remove().then(function(){ showToast("Event deleted"); });
+}
+</script>
+</body>
+</html>
