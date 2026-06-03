@@ -160,6 +160,11 @@ textarea{resize:vertical;min-height:70px}
 .modal-header h2{color:var(--rm-gold)!important}
 .modal-header .btn-icon{color:rgba(255,255,255,.6);border-color:rgba(255,255,255,.2)}
 .modal-header .btn-icon:hover{background:rgba(255,255,255,.1);color:white}
+
+.search-wrap{position:relative;margin-bottom:1rem}
+.search-wrap svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:15px;height:15px;stroke:var(--gray-400);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#search-input{width:100%;padding:8px 12px 8px 34px;border:1px solid var(--gray-200);border-radius:var(--radius);font-size:13px;font-family:inherit;color:var(--gray-800);background:var(--white);outline:none}
+#search-input:focus{border-color:var(--rm-navy)}
 </style>
 </head>
 <body>
@@ -205,6 +210,10 @@ textarea{resize:vertical;min-height:70px}
     <span id="conflict-text"></span>
   </div>
 
+  <div class="search-wrap">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" id="search-input" placeholder="Search events…" oninput="setSearch(this.value)">
+  </div>
   <div class="filters">
     <button class="filter-btn active" onclick="setFilter('all',this)">All events</button>
     <button class="filter-btn" onclick="setFilter('tryout',this)"><span class="dot" style="background:var(--blue)"></span>Tryouts</button>
@@ -265,12 +274,14 @@ var events = [
 ];
 var nextId = 100;
 var currentFilter = "all";
+var currentSearch = "";
 
 function render() {
   var filtered = events.filter(function(ev) {
-    if (currentFilter === "all") return true;
-    if (currentFilter === "tbd") return ev.tbd;
-    return ev.type === currentFilter;
+    if (currentFilter !== "all" && currentFilter !== "tbd" && ev.type !== currentFilter) return false;
+    if (currentFilter === "tbd" && !ev.tbd) return false;
+    if (currentSearch && ev.name.toLowerCase().indexOf(currentSearch.toLowerCase()) === -1) return false;
+    return true;
   });
   filtered.sort(function(a,b){ return (a.dateStart||"zzz").localeCompare(b.dateStart||"zzz"); });
 
@@ -374,6 +385,12 @@ function setFilter(f, btn) {
   currentFilter = f;
   document.querySelectorAll(".filter-btn").forEach(function(b){b.classList.remove("active");});
   btn.classList.add("active");
+  render();
+}
+
+
+function setSearch(val) {
+  currentSearch = val;
   render();
 }
 
@@ -544,9 +561,13 @@ function saveEvent() {
   };
   var editId = document.getElementById("edit-id").value;
   if (editId) {
-    fbDB.child(editId).update(data).then(function(){ showToast("Event updated"); });
+    fbDB.child(editId).update(data)
+      .then(function(){ showToast("Event updated"); })
+      .catch(function(err){ alert("Save failed: " + err.message); });
   } else {
-    fbDB.push(data).then(function(){ showToast("Event added"); });
+    fbDB.push(data)
+      .then(function(){ showToast("Event added"); })
+      .catch(function(err){ alert("Save failed: " + err.message); });
   }
   closeModal();
 }
@@ -556,7 +577,9 @@ function deleteEvent(id) {
   var ev = events.find(function(e){ return e.id === id; });
   if (!ev) return;
   if (!confirm('Delete "' + ev.name + '"?')) return;
-  fbDB.child(id).remove().then(function(){ showToast("Event deleted"); });
+  fbDB.child(id).remove()
+    .then(function(){ showToast("Event deleted"); })
+    .catch(function(err){ alert("Delete failed: " + err.message); });
 }
 </script>
 </body>
